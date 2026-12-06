@@ -61,5 +61,4 @@
 | sketches/sketch_11.jpg | public/media/sketch_11.webp + art/sketch_11.webp | true colour, gentle levels only, no crop | 1061x1400 | Paint & thread: Hands and blossoms · pencil |
 | sketches/sketch_12.jpg | public/media/sketch_12.webp + art/sketch_12.webp | true colour, paper lighting evened, no crop | 1050x1400 | Paint & thread: Peaks and falls · ink |
 | sketches/sketch_13.jpg | public/media/sketch_13.webp + art/sketch_13.webp | true colour, paper lighting evened, no crop | 1400x1156 | Paint & thread: Half bloom · ink |
-| wise/WISE_Graduation.PNG | public/media/wise_graduation.webp + collage/ | true colour; certificate on stage blurred | 1400x933 | Beyond the classroom: WiSE & WiSE Elite (frame + lightbox 1 of 2) |
-| wise/wise_elite.heic | public/media/wise_elite.webp + collage/ | true colour (HEIC via sips) | 1400x1050 | Beyond the classroom: WiSE & WiSE Elite (lightbox 2 of 2) |
+| wise/WISE_Graduation.PNG | public/media/wise_graduation.webp + collage/ | true colour; certificate on stage blurred | 1400x933 | Beyond the classroom: WISE → WISE Elite (frame + lightbox) |

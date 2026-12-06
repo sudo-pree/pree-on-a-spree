@@ -1,6 +1,6 @@
 """Process the Dec 2026 additions with the same pipeline as process_media.py (its functions are reused as-is):
   media_raw/sketches/sketch_10..13.jpg (no crop; pencil sketch 11 only level-stretched) -> media/sketch_N.webp (max 1400) + media/art/sketch_N.webp (640 px tall, the Paint & thread strip)
-  media_raw/wise/WISE_Graduation.PNG, wise_elite.heic -> media/wise_*.webp (true colour, max 1400) + media/collage/wise_graduation.webp (1000)
+  media_raw/wise/WISE_Graduation.PNG -> media/wise_graduation.webp (true colour, max 1400) + media/collage/wise_graduation.webp (1000)
 The certificate on stage in the graduation photo is blurred. Auto-orient, metadata (EXIF/GPS) stripped (fresh RGB images), HEIC via macOS sips. Usage: python tools/process_new_media.py <tmpdir>"""
 import sys, os
 src = open(os.path.join(os.path.dirname(__file__), 'process_media.py')).read()
@@ -29,7 +29,7 @@ BLUR = {'wise_graduation': [(.394, .440), (.526, .502), (.656, .520), (.649, .70
 def blur_region(im, poly):
     m = Image.new('L', im.size, 0); ImageDraw.Draw(m).polygon([(x * im.width, y * im.height) for x, y in poly], fill=255)
     m = m.filter(ImageFilter.GaussianBlur(4)); return Image.composite(im.filter(ImageFilter.GaussianBlur(im.width / 140)), im, m)
-for i, (f, name) in enumerate((('wise/WISE_Graduation.PNG', 'wise_graduation'), ('wise/wise_elite.heic', 'wise_elite'))):
+for i, (f, name) in enumerate((('wise/WISE_Graduation.PNG', 'wise_graduation'),)):   # wise_elite.heic is never used (other people's faces, no consent)
     out = truecolor(fit(load(f'{RAW}/{f}')), i)
     if name in BLUR: out = blur_region(out, BLUR[name])
     out.save(f'{OUT}/{name}.webp', 'WEBP', quality=82, method=6)
