@@ -1,0 +1,23 @@
+# secrets and local environment
+.env
+.env.*
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+
+# raw inputs: never committed
+public/media_raw/
+public/clips/
+**/orig-red/
+public/art/objects/*sheet*.png
+public/art/objects/*sheet*.jpg
+*.mov
+
+# QA screenshots and contact sheets (keep tools/*.py and the .md logs)
+tools/*.jpg
+tools/*.jpeg
+tools/*.png
+tools/*.gif
+tools/*.webp
+tools/samples/

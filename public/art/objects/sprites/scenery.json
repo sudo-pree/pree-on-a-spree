@@ -1,0 +1,39 @@
+{
+ "crown": {
+  "size": [
+   546,
+   520
+  ],
+  "stubLeft": 268,
+  "stubWidth": 50,
+  "stubBottom": 486,
+  "note": "stub measured by eye at 4x: x 268-318, slanted bottom 490-503"
+ },
+ "trunkTile": {
+  "size": [
+   32,
+   221
+  ]
+ },
+ "leaf": {
+  "size": [
+   53,
+   53
+  ],
+  "plantHangBox": [
+   115,
+   318,
+   35,
+   40
+  ],
+  "note": "a duplicate of the leaf hanging at plant.png (66-101, 318-358); the plant keeps its own"
+ },
+ "collar": {
+  "size": [
+   40,
+   34
+  ],
+  "flare": 1.18,
+  "note": "tapered piece from the trunk tile: 1.18x the trunk width at the top, 1.0x at the bottom"
+ }
+}

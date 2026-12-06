@@ -1,0 +1,42 @@
+{
+ "postbox": {
+  "size": [
+   352,
+   779
+  ],
+  "pocketsCleared": 0
+ },
+ "grad-cap": {
+  "size": [
+   691,
+   529
+  ],
+  "pocketsCleared": 0
+ },
+ "stamp": {
+  "size": [
+   412,
+   533
+  ],
+  "pocketsCleared": 0
+ },
+ "grad-cap-tassel": {
+  "size": [
+   231,
+   444
+  ],
+  "offsetInCap": [
+   385,
+   85
+  ],
+  "pivotInCap": [
+   351,
+   89
+  ],
+  "pivotFrac": [
+   -0.1472,
+   0.009
+  ],
+  "note": "stack the tassel over grad-cap.png at offsetInCap; rotate about pivotFrac (the button on top). The cord lies on the cap, so keep the swing small."
+ }
+}

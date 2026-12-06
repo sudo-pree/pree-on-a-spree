@@ -1,0 +1,134 @@
+{
+ "ghc": {
+  "file": "public/art/objects/wall-ghc.webp",
+  "w": 604,
+  "h": 503,
+  "opening": {
+   "shape": "rect",
+   "x": 96,
+   "y": 107,
+   "w": 408,
+   "h": 306
+  },
+  "photo": {
+   "x": 0,
+   "y": 0,
+   "w": 408,
+   "h": 306
+  },
+  "hidden": 0.0,
+  "photo_src": "ghc_me",
+  "frame": 1,
+  "tint": null
+ },
+ "rit": {
+  "file": "public/art/objects/wall-rit.webp",
+  "w": 626,
+  "h": 479,
+  "opening": {
+   "shape": "rect",
+   "x": 95,
+   "y": 74,
+   "w": 435,
+   "h": 326
+  },
+  "photo": {
+   "x": 0,
+   "y": 0,
+   "w": 435,
+   "h": 326
+  },
+  "hidden": 0.0,
+  "photo_src": "me_infrontof_imagine_rit_screen",
+  "frame": 5,
+  "tint": null
+ },
+ "hack": {
+  "file": "public/art/objects/wall-hack.webp",
+  "w": 336,
+  "h": 437,
+  "opening": {
+   "shape": "arched",
+   "x": 46,
+   "y": 44,
+   "w": 247,
+   "h": 352
+  },
+  "photo": {
+   "x": 0,
+   "y": 23,
+   "w": 247,
+   "h": 329
+  },
+  "hidden": 0.038,
+  "photo_src": "wichacks",
+  "frame": 4,
+  "tint": null
+ },
+ "chingay": {
+  "file": "public/art/objects/wall-chingay.webp",
+  "w": 512,
+  "h": 652,
+  "opening": {
+   "shape": "rect",
+   "x": 96,
+   "y": 107,
+   "w": 316,
+   "h": 455
+  },
+  "photo": {
+   "x": 0,
+   "y": 0,
+   "w": 316,
+   "h": 455
+  },
+  "hidden": 0.0,
+  "photo_src": "chingay_2015",
+  "frame": 1,
+  "tint": "walnut"
+ },
+ "acsis": {
+  "file": "public/art/objects/wall-acsis.webp",
+  "w": 769,
+  "h": 479,
+  "opening": {
+   "shape": "rect",
+   "x": 95,
+   "y": 74,
+   "w": 578,
+   "h": 326
+  },
+  "photo": {
+   "x": 0,
+   "y": 0,
+   "w": 578,
+   "h": 326
+  },
+  "hidden": 0.0,
+  "photo_src": "acsis_gold_medal",
+  "frame": 5,
+  "tint": "bronze"
+ },
+ "badminton": {
+  "file": "public/art/objects/wall-badminton.webp",
+  "w": 604,
+  "h": 503,
+  "opening": {
+   "shape": "rect",
+   "x": 96,
+   "y": 107,
+   "w": 408,
+   "h": 306
+  },
+  "photo": {
+   "x": 0,
+   "y": 0,
+   "w": 408,
+   "h": 306
+  },
+  "hidden": 0.0,
+  "photo_src": "school_badminton_team",
+  "frame": 1,
+  "tint": "bronze"
+ }
+}

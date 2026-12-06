@@ -1,0 +1,86 @@
+[
+ {
+  "file": "public/art/objects/frame-1.png",
+  "w": 512,
+  "h": 503,
+  "opening": {
+   "shape": "rect",
+   "x": 96,
+   "y": 107,
+   "w": 316,
+   "h": 306
+  },
+  "fill": 0.996,
+  "style": "large carved gilt"
+ },
+ {
+  "file": "public/art/objects/frame-2.png",
+  "w": 346,
+  "h": 483,
+  "opening": {
+   "shape": "oval",
+   "x": 47,
+   "y": 111,
+   "w": 253,
+   "h": 328
+  },
+  "fill": 0.786,
+  "style": "oval gilt with crest"
+ },
+ {
+  "file": "public/art/objects/frame-3.png",
+  "w": 424,
+  "h": 430,
+  "opening": {
+   "shape": "round",
+   "x": 47,
+   "y": 50,
+   "w": 329,
+   "h": 331
+  },
+  "fill": 0.786,
+  "style": "round beaded gilt"
+ },
+ {
+  "file": "public/art/objects/frame-4.png",
+  "w": 336,
+  "h": 458,
+  "opening": {
+   "shape": "arched",
+   "x": 46,
+   "y": 44,
+   "w": 247,
+   "h": 373
+  },
+  "fill": 0.941,
+  "style": "arched dark wood"
+ },
+ {
+  "file": "public/art/objects/frame-5.png",
+  "w": 515,
+  "h": 479,
+  "opening": {
+   "shape": "rect",
+   "x": 95,
+   "y": 74,
+   "w": 324,
+   "h": 326
+  },
+  "fill": 0.982,
+  "style": "rococo antique gold"
+ },
+ {
+  "file": "public/art/objects/frame-6.png",
+  "w": 300,
+  "h": 409,
+  "opening": {
+   "shape": "oval",
+   "x": 47,
+   "y": 45,
+   "w": 206,
+   "h": 318
+  },
+  "fill": 0.781,
+  "style": "small oval wood"
+ }
+]
