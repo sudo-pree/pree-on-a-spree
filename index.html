@@ -1860,7 +1860,7 @@ const clamp01=v=>v<0?0:v>1?1:v,smooth=v=>(v=clamp01(v),v*v*(3-2*v)),easeSine=v=>
 function goTo(id){
   const sec=$(id);sec.classList.remove('flash');void sec.offsetWidth;sec.classList.add('flash');
   const cfg=JOURNEYS[id];
-  if(reduce||!cfg){if(reduce){choreo(true);choreo(false)}sec.scrollIntoView({behavior:reduce?'auto':'smooth'});return}   // (a jump: hover sleeps until the pointer moves)
+  if(reduce||!cfg){if(reduce){choreo(true);endJourney()}sec.scrollIntoView({behavior:reduce?'auto':'smooth'});return}   // (a jump: hover sleeps until the pointer moves)
   journey(id,cfg,sec);
 }
 // a sprite box (one image, or a stack of aligned frames shown one at a time at full opacity)
@@ -2110,7 +2110,7 @@ function journey(id,cfg,sec){
 function settleAnim(el,baseT){return el.animate([{transform:baseT+' translateY(-5px) rotate(-5deg)'},{transform:baseT+' translateY(1px) scale(1.03,.95) rotate(3deg)',offset:.45},
     {transform:baseT+' rotate(-1.5deg)',offset:.75},{transform:baseT||'none'}],{duration:480,easing:'ease-out'})}   // touch-down: a tiny bounce and a rock of the head
 function land(j){
-  if((j.arrival?ARR.get(j.id)!==j:J!==j)||j.phase!=='flying')return;j.phase='landed';if(!j.arrival)choreo(false);
+  if((j.arrival?ARR.get(j.id)!==j:J!==j)||j.phase!=='flying')return;j.phase='landed';if(!j.arrival){choreo(false);queueMicrotask(endJourney)}   // (after the landing is built, so it can be tracked)
   if(!j.arrival){const r=$('play').getBoundingClientRect(),v=Math.min(r.bottom,innerHeight)-Math.max(r.top,0);if(r.height&&v/r.height>=.35)setTimeout(()=>{if(J===j&&j.phase==='landed')returnHome(false)},450)}   // landed while the hero is already back on screen (e.g. the reader scrolled up mid-journey): head home now, since the hero won't 'enter' again
   const {cfg:cfg1,dest}=j;let cfg0=cfg1;
   if(cfg1.perchBeside){const r0=dest.getBoundingClientRect(),lw0=cfg1.landPx()*cfg1.landAR,right=innerWidth-r0.right>=lw0+14;
@@ -2306,7 +2306,7 @@ function unpackScrapbook(){const cards=corkCards();
     if(stopped){scrollTo({top:yOf(),behavior:'instant'});corkCards().forEach(c=>c.classList.remove('packed'))}
     else{ckSvg.animate([{transform:'translateY(-7px)'},{transform:'translateY(0) scale(1.05,.93)',offset:.45},{transform:'translateY(-2px)',offset:.72},{transform:'none'}],{duration:440,easing:'ease-out'});   // a tiny settle bounce
       setTimeout(unpackScrapbook,260)}
-    choreo(false);ckBusy=false;arrive()}
+    ckBusy=false;endJourney();arrive()}
   T_(POP+200,()=>ckSweep(psv,1200).then(()=>{if(done)return;
     if(canvasOn)startReaction('smile',false);else setMood('smile');      // her smile reaction as it rings
     return ckRing(psv)}).then(()=>{if(done)return;if(stopped){finish();return}
@@ -2415,6 +2415,13 @@ else new IntersectionObserver((es,ob)=>{if(!es.some(x=>x.isIntersecting))return;
  document.querySelectorAll('.to-sk').forEach(b=>b.addEventListener('click',()=>{const sk=document.querySelector('.sketchbook'),h=sk.querySelector('h3');
    glideTo(()=>Math.max(0,Math.min(document.documentElement.scrollHeight-innerHeight,sk.getBoundingClientRect().top+scrollY-90)),()=>{h.setAttribute('tabindex','-1');h.focus({preventScroll:true});
      bs.forEach(a=>{a.classList.remove('hint');void a.offsetWidth;a.classList.add('hint')});setTimeout(()=>bs.forEach(a=>a.classList.remove('hint')),2000)})}));}
+/* the navbar's section links glide (live target) like Contact; nothing arrives mid-flight, and the section's companion arrives once
+   the page settles there */
+document.querySelectorAll('nav a[href^="#"]:not(.brand):not([href="#contact"])').forEach(a=>{const sec=$(a.getAttribute('href').slice(1));if(!sec)return;
+  a.addEventListener('click',e=>{e.preventDefault();history.replaceState(null,'',a.getAttribute('href'));
+    glideTo(()=>Math.max(0,Math.min(document.documentElement.scrollHeight-innerHeight,sec.getBoundingClientRect().top+scrollY-84)),()=>{
+      const h=sec.querySelector('h2,h3');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}});
+    if(sec.id==='exp'&&!reduce&&!arrDone.has('exp')&&secOut('exp')){expPre=true;postsEl.querySelectorAll('.postcard').forEach(c=>c.classList.add('wait'))}})});   // the cards wait in the envelope
 /* Contact from the nav: a glide to a live target (images and the diploma tubes can grow the page on the way), then the Resume
    button pulses once so it's easy to spot */
 {const cl=document.querySelector('nav a[href="#contact"]'),rb=[...document.querySelectorAll('#contact .contact a')].find(a=>/resume/i.test(a.textContent)),sec=$('contact');
@@ -2441,9 +2448,9 @@ document.querySelectorAll('.postcard').forEach(c=>{syncCard(c);['click','transit
 addEventListener('resize',()=>document.querySelectorAll('.postcard').forEach(syncCard));
 (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>document.querySelectorAll('.postcard').forEach(syncCard));addEventListener('load',()=>document.querySelectorAll('.postcard').forEach(syncCard));
 function returnHome(instant,jj){
-  const j=jj||J;if(!j)return;if(j===J){J=null;if(j.phase==='flying')choreo(false)}else ARR.delete(j.id);j.gone=true;
+  const j=jj||J;if(!j)return;if(j===J){J=null;if(j.phase==='flying')endJourney()}else ARR.delete(j.id);j.gone=true;
   j.parts.forEach(p=>p.remove());if(j.tree){j.tree.el.remove();if(j.tree.crown)j.tree.crown.remove()}if(j.bookZ)j.dest.style.zIndex='';
-  (j.timers||[]).forEach(clearTimeout);(j.anims||[]).forEach(a=>a.cancel());document.querySelectorAll('.postcard.wait').forEach(c=>c.classList.remove('wait'));expPre=false;
+  (j.timers||[]).forEach(clearTimeout);(j.anims||[]).forEach(a=>a.cancel());if(j.id==='exp'){document.querySelectorAll('.postcard.wait').forEach(c=>c.classList.remove('wait'));expPre=false}
   j.hidden.forEach(h=>{h.style.visibility='';if(instant)return;
     if(h.id==='sqcap'){const r=`rotate(${HEAD.peek.ang}deg)`;   // the cap drops from just above, squashes a little on landing, bounces, the tassel swings and settles
       h.animate([{transform:`translateY(-34px) ${r}`,opacity:0},{transform:`translateY(-34px) ${r}`,opacity:1,offset:.12},{transform:`translateY(0) ${r}`,offset:.55,easing:'ease-out'},
@@ -2458,9 +2465,10 @@ function returnHome(instant,jj){
    edge of the screen. The hero copy hides while its companion is down here and comes back when the hero is in view again (never two
    copies at once). Nothing arrives while a journey or a choreographed scroll is running. Reduced motion: it simply appears in place. */
 const ARR=new Map(),arrDone=new Set(),postsEl=document.querySelector('#exp .posts'),rootEl=document.documentElement,fineHover=matchMedia('(hover:hover) and (pointer:fine)');
-let expPre=false,eduWait=false,choreoOn=false,ptrPos=null,ptrAtEnd=null,arrTick=0;
+let expPre=false,eduWait=false,choreoOn=false,ptrPos=null,ptrAtEnd=null,arrTick=0,glides=0,lastSY=scrollY,lastST=performance.now(),scrollV=0;
+const ARR_IDS=['ds','swe','mle','ops','exp','edu'];
 // choreographed motion (journeys, glides): hover effects sleep (no pointer events) until the pointer actually moves afterwards
-function choreo(on){choreoOn=on;if(on){if(eduWait&&!arrDone.has('edu')){eduWait=false;arrDone.add('edu');dipAll.filter(d=>!d.classList.contains('open')).forEach((d,i)=>setTimeout(()=>{if(!d.classList.contains('open'))openDip(d)},(i?500:0)+300*i))}ptrAtEnd=null;if(fineHover.matches)rootEl.classList.add('nohover');expUnpre()}else ptrAtEnd=ptrPos||[-1e5,-1e5]}
+function choreo(on){choreoOn=on;if(on){if(eduWait&&!arrDone.has('edu')){eduWait=false;dipAll.filter(d=>!d.classList.contains('open')).forEach((d,i)=>setTimeout(()=>{if(!d.classList.contains('open'))openDip(d)},(i?500:0)+300*i))}ptrAtEnd=null;if(fineHover.matches)rootEl.classList.add('nohover');expUnpre()}else ptrAtEnd=ptrPos||[-1e5,-1e5]}
 addEventListener('pointermove',e=>{ptrPos=[e.screenX,e.screenY];
   if(!choreoOn&&ptrAtEnd&&Math.abs(ptrPos[0]-ptrAtEnd[0])+Math.abs(ptrPos[1]-ptrAtEnd[1])>2){rootEl.classList.remove('nohover');ptrAtEnd=null}},{passive:true});
 addEventListener('pointerdown',e=>{if(choreoOn||!rootEl.classList.contains('nohover'))return;rootEl.classList.remove('nohover');ptrAtEnd=null;
@@ -2471,27 +2479,56 @@ function expUnpre(){if(expPre&&!ARR.has('exp')){expPre=false;postsEl.querySelect
 const heroVis=()=>{const r=$('play').getBoundingClientRect();return r.height?Math.max(0,Math.min(r.bottom,innerHeight)-Math.max(r.top,0))/r.height:0};
 const visFrac=el=>{const r=el.getBoundingClientRect(),v=Math.min(r.bottom,innerHeight)-Math.max(r.top,0);return r.height?v/Math.min(r.height,innerHeight):0};
 const canArrive=id=>!arrDone.has(id)&&!choreoOn&&!(J&&J.phase==='flying')&&heroVis()<.35;
-function arrCheck(){arrTick=0;if(choreoOn||(J&&J.phase==='flying')||heroVis()>=.35)return;
-  for(const id of ['ds','swe','mle','ops','exp','edu']){
-    if(arrDone.has(id))continue;
+// A section's arrival is ARMED until it plays (or a click journey brings the companion there). It re-arms only once the section has
+// fully left the viewport: whatever companion was sitting there goes home instantly (off screen, so it is never seen leaving, and
+// there is never a second copy). Fast scrolling: an arrival that would start, or is still running, while the page is flying past
+// snaps straight to its end state; a section skipped entirely just stays armed.
+const secOut=id=>{const r=$(id).getBoundingClientRect();return r.bottom<=0||r.top>=innerHeight};
+function rearm(id){const a=ARR.get(id);if(a)returnHome(true,a);if(J&&J.id===id&&J.phase==='landed')returnHome(true);
+  if(id==='exp'){expPre=false;postsEl.querySelectorAll('.postcard.wait').forEach(c=>c.classList.remove('wait'))}arrDone.delete(id)}
+function rearmOut(){for(const id of ARR_IDS)if(arrDone.has(id)&&secOut(id)&&!(J&&J.id===id&&J.phase==='flying'))rearm(id)}
+// ONE end for every journey path: completed, interrupted (scroll, click, key), reduced motion, a same-section click, the clock, a
+// glide, or a watchdog after an error. It clears the locks and re-arms every section that is out of view; the section the journey
+// landed in stays "arrived" until the reader scrolls it fully away.
+function endJourney(){if(choreoOn)choreo(false);lastSY=scrollY;lastST=performance.now();scrollV=0;rearmOut();if(!arrTick)arrTick=requestAnimationFrame(arrCheck)}
+setInterval(()=>{if(choreoOn&&!(J&&J.phase==='flying')&&!glides&&!ckBusy)endJourney()},1500);
+if(/arrdebug/.test(location.search))window.__arrState=()=>({choreoOn,journey:J?J.id+':'+J.phase:null,arriving:[...ARR.keys()],played:[...arrDone],glides,ckBusy,expPre,nohover:rootEl.classList.contains('nohover')});   // test hook (read-only)   // a safety net: no lock outlives what holds it
+function arrCheck(){arrTick=0;
+  const now=performance.now(),dt=Math.max(1,now-lastST),v=Math.abs(scrollY-lastSY)/dt;scrollV=Math.max(v,scrollV*Math.pow(.5,dt/120));lastSY=scrollY;lastST=now;
+  const fast=scrollV>3.5;                                                                        // px/ms: flying past, not reading
+  rearmOut();
+  if(choreoOn||(J&&J.phase==='flying')||heroVis()>=.35)return;
+  for(const id of ARR_IDS){
+    if(arrDone.has(id)){const a=ARR.get(id);                                                  // running and the page is flying past: snap to the end
+      if(a&&fast&&!a.instant&&now<a.endAt&&!secOut(id)){returnHome(true,a);arrive(id,true)}
+      continue}
+    if(secOut(id)){if(id==='exp'&&!expPre&&!reduce){const r=postsEl.getBoundingClientRect(),near=innerHeight*.6;
+        // the postcards slip into the envelope just before they scroll into view, so the envelope can deal them out
+        if((r.top>=innerHeight&&r.top<innerHeight+near)||(r.bottom<=0&&r.bottom>-near)){expPre=true;postsEl.querySelectorAll('.postcard').forEach(c=>c.classList.add('wait'))}}
+      continue}
     if(id==='exp'){const r=postsEl.getBoundingClientRect(),near=innerHeight*.6;
-      // the postcards slip into the envelope just before they scroll into view, so the envelope can deal them out
-      if(!expPre&&!reduce){if((r.top>=innerHeight&&r.top<innerHeight+near)||(r.bottom<=0&&r.bottom>-near)){expPre=true;postsEl.querySelectorAll('.postcard').forEach(c=>c.classList.add('wait'))}continue}
-      if(visFrac(postsEl)>=.4&&r.top+r.height*.34<=innerHeight*.62&&r.bottom>innerHeight*.3)arrive('exp');continue}   // the envelope's spot well in view
+      if(!expPre&&!reduce&&((r.top>=innerHeight&&r.top<innerHeight+near)||(r.bottom<=0&&r.bottom>-near))){expPre=true;postsEl.querySelectorAll('.postcard').forEach(c=>c.classList.add('wait'))}
+      const ok=(visFrac(postsEl)>=.4&&r.top+r.height*.34<=innerHeight*.62&&r.bottom>innerHeight*.3)||(r.top>=0&&r.top<=innerHeight*.62);   // the envelope's spot well in view
+      if(ok||(fast&&r.bottom>0&&r.top<innerHeight))arrive('exp',fast||(!expPre&&!reduce&&r.bottom>0&&r.top<innerHeight&&!ok));
+      continue}
     const d=document.querySelector(JOURNEYS[id].dest).getBoundingClientRect();
-    if(visFrac($(id))>=.4&&d.bottom<=innerHeight*.86&&d.top>=50)arrive(id)}}   // ...and its object comfortably on screen, so the landing is seen
+    const ok=visFrac($(id))>=.4&&Math.min(d.bottom,d.top+innerHeight*.5)<=innerHeight*.86&&d.top>=50;   // ...and its object (the top of a tall one, like an open tube on a phone) comfortably on screen, so the landing is seen
+    if(ok)arrive(id,fast);else if(fast&&d.bottom>0&&d.top<innerHeight)arrive(id,true)}}           // flying past with its spot on screen: it is simply there
 addEventListener('scroll',()=>{if(!arrTick)arrTick=requestAnimationFrame(arrCheck)},{passive:true});
+addEventListener('resize',()=>{if(!arrTick)arrTick=requestAnimationFrame(arrCheck)});
 addEventListener('load',()=>setTimeout(()=>{arrCheck();
   [...JOURNEYS.swe.frames,JOURNEYS.swe.land,JOURNEYS.ds.land,JOURNEYS.ops.land,OBJ_DIR+'squirrel-hop.webp?v=20261206',OBJ_DIR+'grad-cap.webp?v=20261206',OBJ_DIR+'grad-cap-tassel.webp?v=20261206',OBJ_DIR+'stamp.webp?v=20261206',
    ...['back','front','flap-inside','flap'].map(n=>OBJ_DIR+'envelope-'+n+'.webp?v=20261206')].forEach(src=>{const i=new Image();i.src=src})},600));   // warm the arrival sprites
-function arrive(id){
+function arrive(id,instant){
   const cfg=JOURNEYS[id],dest=document.querySelector(cfg.dest);arrDone.add(id);if(!rectOf(dest))return false;
-  const j={id,cfg,dest,hidden:cfg.hide(),phase:'flying',parts:[],arrival:true,timers:[],anims:[]};
+  if(J&&J.id===id&&J.phase==='landed')returnHome(true);const old=ARR.get(id);if(old)returnHome(true,old);   // never two copies
+  const j={id,cfg,dest,hidden:cfg.hide(),phase:'flying',parts:[],arrival:true,timers:[],anims:[],instant:!!(instant||reduce),endAt:performance.now()+2600};
   if(id==='mle'){const br=dest.getBoundingClientRect(),lwS=cfg.landPx()*171/360;j.side=innerWidth-br.right>=lwS*.883-.07*br.width+10?'right':'left'}   // the side with room (as the journey picks)
   if(id==='edu')document.querySelectorAll('.landed.sql .wcap').forEach(c=>c.remove());   // the cap leaves the squirrel's head: never two caps
   j.hidden.forEach(h=>h.style.visibility='hidden');ARR.set(id,j);land(j);
   const el=j.landed;if(!el)return true;
-  if(reduce){if(id==='exp')dealCards(j,el);return true}
+  if(reduce||instant){if(id==='exp'){j.interrupted=!reduce;dealCards(j,el)}
+    if(id==='edu'&&!reduce)dipAll.forEach(d=>{if(!d.classList.contains('open'))openDip(d)});return true}
   const alive=()=>ARR.get(id)===j,T=(ms,fn)=>j.timers.push(setTimeout(()=>{if(alive())fn()},ms)),go=(kf,o)=>{const a=el.animate(kf,o);j.anims.push(a);return a};
   const bt=j.baseT,er=el.getBoundingClientRect(),dr=dest.getBoundingClientRect();
   const tf=(x,y,r)=>`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${r.toFixed(2)}deg) ${bt}`.trim();
@@ -2536,10 +2573,10 @@ function arrive(id){
 }
 // a smooth, eased scroll to a point (the hero buttons, back to top); any wheel, touch, key or press hands control back
 function glideTo(yOf,done){
-  if(reduce){scrollTo({top:yOf(),behavior:'instant'});done&&done();return}
-  choreo(true);const y0=scrollY,t0=performance.now(),D=Math.min(1700,650+Math.abs(yOf()-y0)*.1);let stop=false;
+  if(reduce){scrollTo({top:yOf(),behavior:'instant'});endJourney();done&&done();return}
+  choreo(true);glides++;const y0=scrollY,t0=performance.now(),D=Math.min(1700,650+Math.abs(yOf()-y0)*.1);let stop=false,ended=false;
   const evs=['wheel','touchstart','keydown','mousedown'],u=()=>{stop=true};evs.forEach(e=>addEventListener(e,u,{passive:true,once:true}));
-  const fin=()=>{evs.forEach(e=>removeEventListener(e,u));choreo(false);done&&done()};
+  const fin=()=>{if(ended)return;ended=true;evs.forEach(e=>removeEventListener(e,u));glides--;endJourney();done&&done()};
   (function f(now){if(stop){fin();return}const t=Math.min(1,(now-t0)/D);scrollTo({top:y0+(yOf()-y0)*easeSine(t),behavior:'instant'});t<1?requestAnimationFrame(f):fin()})(t0);
 }
 $('tobeyond').addEventListener('click',()=>{const b=$('beyond'),h=b.querySelector('h3');
@@ -2553,7 +2590,7 @@ $('tobeyond').addEventListener('click',()=>{const b=$('beyond'),h=b.querySelecto
  addEventListener('scroll',()=>{if(!tk)tk=requestAnimationFrame(upd)},{passive:true});addEventListener('resize',upd);setInterval(()=>{if(tt.classList.contains('show'))upd()},300);upd();
  tt.addEventListener('click',()=>glideTo(()=>0,()=>{const b=document.querySelector('nav .brand');if(b)b.focus({preventScroll:true})}));}
 
-new IntersectionObserver(es=>es.forEach(x=>{if(x.intersectionRatio>=.35){if(J&&J.phase==='landed')returnHome(false);[...ARR.values()].forEach(a=>returnHome(false,a));expUnpre()}}),{threshold:[0,.35]}).observe($('play'));   // the hero is back: every companion goes home
+new IntersectionObserver(es=>es.forEach(x=>{if(x.intersectionRatio>=.35){if(J&&J.phase==='landed'){arrDone.delete(J.id);returnHome(false)}[...ARR.values()].forEach(a=>{arrDone.delete(a.id);returnHome(false,a)});expUnpre()}}),{threshold:[0,.35]}).observe($('play'));   // the hero is back: every companion goes home
 
 // scroll reveal
 const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.12});
