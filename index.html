@@ -193,8 +193,8 @@ h1,h2{filter:url(#ink)}   /* faint uneven ink on large headings only (opacity sp
 @keyframes hang{0%{opacity:0;rotate:-4deg;translate:0 -10px}35%{opacity:1;rotate:2.6deg;translate:0 0}60%{rotate:-1.3deg}80%{rotate:.5deg}100%{opacity:1;rotate:0deg}}
 @media(max-width:760px){
   .wall{padding:30px 12px 18px}
-  .salon{aspect-ratio:auto;columns:2;column-gap:14px}
-  .gf{position:relative;left:auto;top:auto;width:100%;break-inside:avoid;margin:0 0 20px;display:inline-flex;flex-direction:column;align-items:center;vertical-align:top}   /* inline: a column never splits a frame from its plate */
+  .salon{aspect-ratio:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px;align-items:start}   /* a grid, not CSS columns: WebKit (iPhone Safari) fragmented the column layout and pushed frames out of the wall */
+  .gf{position:relative;left:auto;top:auto;width:auto;margin:0;display:flex;flex-direction:column;align-items:center}
   .gf-btn{width:100%}
   .plate{position:static;translate:none;margin-top:10px;white-space:normal;text-align:center;font-size:10px;padding:4px 8px}
   .plate i{font-size:9.5px}
@@ -414,8 +414,8 @@ h1,h2{filter:url(#ink)}   /* faint uneven ink on large headings only (opacity sp
 .landed.behind{z-index:-1}
 /* masthead */
 nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--paper) 94%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
-nav .wrap{position:relative;display:flex;flex-wrap:nowrap;gap:22px;align-items:center;padding:8px max(5vw,16px)}
-.nav-links{display:flex;flex-wrap:nowrap;gap:22px;align-items:center}
+nav .wrap{position:relative;display:flex;flex-wrap:nowrap;gap:18px;align-items:center;padding:8px max(5vw,16px)}
+.nav-links{display:flex;flex-wrap:nowrap;gap:18px;align-items:center}
 nav .wrap>*,.nav-links>a{flex-shrink:0}   /* items keep their width, so an overflow is real and measurable (then the menu takes over) */
 nav.collapsed .brand{flex-shrink:1;min-width:120px}   /* folded: the brand may narrow (its subtitle wraps) before Contact joins the menu */
 .brand{margin-right:auto;text-decoration:none;display:flex;flex-direction:column;line-height:1;min-width:0}
@@ -825,6 +825,10 @@ a.lc-card{text-decoration:none}a.lc-card:hover .lc-name{text-decoration:underlin
 .nav-menu:hover,.nav-menu[aria-expanded=true]{background:var(--paper-2)}
 .nav-menu:focus-visible{outline:2px solid var(--pen);outline-offset:3px}
 nav.collapsed .nav-menu{display:inline-flex}
+.nav-resume{display:inline-flex;align-items:center;gap:5px;padding:5px 11px 4px!important;border:1.5px solid var(--spot)!important;border-radius:2px;color:var(--spot)!important;font-weight:600!important;box-shadow:2px 2px 0 rgba(158,43,37,.18)}
+.nav-resume span[aria-hidden]{font-size:.95em;line-height:1}
+.nav-resume:hover{background:rgba(158,43,37,.07)}
+nav.collapsed .nav-links .nav-resume{margin:4px 14px 6px;justify-content:center;box-shadow:none}   /* first in the folded menu */
 nav.collapsed .nav-contact{flex:none;padding:6px 12px 5px;border:1.5px solid var(--ink);border-radius:2px;font-weight:600;box-shadow:2px 2px 0 rgba(42,28,20,.22)}
 nav.collapsed .nav-contact:hover{border-bottom-color:var(--spot)}
 nav.collapsed .nav-links{display:none;position:absolute;right:max(5vw,16px);top:calc(100% - 2px);z-index:2;flex-direction:column;align-items:stretch;gap:0;min-width:210px;padding:6px 0;
@@ -841,10 +845,10 @@ nav.collapsed .brand small{white-space:normal;font-size:12.5px;line-height:1.25}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ink" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -.32 1.12" result="a"/><feComposite in="SourceGraphic" in2="a" operator="in"/></filter></svg>
 <div id="journey" aria-hidden="true"></div>
 <div id="vinebg" aria-hidden="true"><div class="vl"></div><div class="vr"></div></div>
-<nav><div class="wrap"><a class="brand" href="#play" aria-label="Pree, back to top"><b>PREE</b><small>Vol. 26 · Rochester, NY · From p-values to p99s</small></a><div class="nav-links" id="nav-links"><a href="#ds">Data Science</a><a href="#swe">SWE</a><a href="#mle">ML Eng.</a><a href="#ops">MLOps</a><a href="#exp">Experience</a><a href="#edu">Education</a><a href="#build">How I build</a><a href="#off">Off the clock</a></div><a class="nav-contact" href="#contact">Contact</a><button class="nav-menu" id="nav-menu" type="button" aria-expanded="false" aria-controls="nav-links">Menu <span aria-hidden="true">✿</span></button></div></nav>
+<nav><div class="wrap"><a class="brand" href="#play" aria-label="Pree, back to top"><b>PREE</b><small>Vol. 26 · Rochester, NY · From p-values to p99s</small></a><div class="nav-links" id="nav-links"><a href="#ds">Data Science</a><a href="#swe">SWE</a><a href="#mle">ML Eng.</a><a href="#ops">MLOps</a><a href="#exp">Experience</a><a href="#edu">Education</a><a href="#build">How I build</a><a href="#off">Off the clock</a></div><a class="nav-contact" href="#contact">Contact</a><a class="nav-resume" href="/public/resume.pdf" target="_blank" rel="noopener">Resume <span aria-hidden="true">↓</span><span class="sr-only"> (PDF, opens in a new tab)</span></a><button class="nav-menu" id="nav-menu" type="button" aria-expanded="false" aria-controls="nav-links">Menu <span aria-hidden="true">✿</span></button></div></nav>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ink" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.8" result="d"/><feTurbulence type="fractalNoise" baseFrequency="2.2" numOctaves="1" seed="3" result="s"/><feColorMatrix in="s" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 1.75" result="m"/><feComposite in="d" in2="m" operator="in"/></filter></svg>
-<header class="band" id="play"><div class="pen" id="an-cv" aria-hidden="true" hidden><span>find my resume here</span><svg width="1" height="1"><path pathLength="1"/></svg></div><div class="wrap hero">
+<header class="band" id="play"><div class="wrap hero">
   <div id="stage" aria-label="Puzzle of Pree's skill areas, experience and education">
     <div class="pen" id="an-hover" aria-hidden="true"><span>click a piece for a little surprise ✿</span><svg width="1" height="1"><path pathLength="1"/></svg></div>
     <div id="plant" aria-hidden="true"><img class="pw" src="public/art/objects/plant-wall.webp?v=20261206" alt=""><img class="ph" src="public/art/objects/plant-hang.webp?v=20261206" alt=""></div>
@@ -1035,7 +1039,7 @@ nav.collapsed .brand small{white-space:normal;font-size:12.5px;line-height:1.25}
       <div class="gf" data-side="right" style="--x:30.000%;--y:3.226%;--w:40.000%;--i:0"><button class="gf-btn" type="button" aria-expanded="false" aria-controls="gl-ghc" aria-label="Grace Hopper Celebration 2025: museum label"><span class="cf walnut"><span class="cmat"><img src="public/media/collage/ghc_me.webp?v=20261208" width="1000" height="750" alt="" loading="lazy" decoding="async"></span></span></button><span class="plate" aria-hidden="true"><b>Grace Hopper Celebration</b><i>2025</i></span><aside class="gl" id="gl-ghc" hidden><h4>Grace Hopper Celebration 2025</h4><p>Attended in person after three years virtually. Invited to invite-only events by Apple, Google, MathWorks and others; selected for the CNY retreat. Wrote an RIT blog post on resume lessons from GHC.</p><button class="gl-zoom" type="button" data-lb="[{&quot;src&quot;: &quot;public/media/ghc_me.webp?v=20261208&quot;, &quot;alt&quot;: &quot;Pree at the Grace Hopper Celebration 2025&quot;}]" data-i="0" data-cap="Grace Hopper Celebration 2025">View larger <span aria-hidden="true">⤢</span></button></aside></div>
       <div class="gf" data-side="right" style="--x:3.000%;--y:3.226%;--w:25.000%;--i:1"><button class="gf-btn" type="button" aria-expanded="false" aria-controls="gl-rit" aria-label="Imagine RIT Computing Zoo: museum label"><span class="cf brass"><span class="cmat"><img src="public/media/collage/me_infrontof_imagine_rit_screen.webp?v=20261208" width="1000" height="750" alt="" loading="lazy" decoding="async"></span></span></button><span class="plate" aria-hidden="true"><b>Imagine RIT</b><i>Computing Zoo</i></span><aside class="gl" id="gl-rit" hidden><h4>Imagine RIT Computing Zoo</h4><p>Presented the Computing Zoo with Dr. Kinsman.</p><button class="gl-zoom" type="button" data-lb="[{&quot;src&quot;: &quot;public/media/me_infrontof_imagine_rit_screen.webp?v=20261208&quot;, &quot;alt&quot;: &quot;Pree in front of the Imagine RIT screen&quot;}]" data-i="0" data-cap="Imagine RIT Computing Zoo">View larger <span aria-hidden="true">⤢</span></button></aside></div>
       <div class="gf" data-side="left" style="--x:73.500%;--y:3.226%;--w:20.000%;--i:2"><button class="gf-btn" type="button" aria-expanded="false" aria-controls="gl-hack" aria-label="WiCHacks &amp; BrickHack Hackathons: museum label"><span class="cf oak"><span class="cmat"><img src="public/media/collage/wichacks.webp?v=20261208" width="750" height="1000" alt="" loading="lazy" decoding="async"></span></span></button><span class="plate" aria-hidden="true"><b>WiCHacks &amp; BrickHack</b><i>Hackathons</i></span><aside class="gl" id="gl-hack" hidden><h4>WiCHacks &amp; BrickHack</h4><p>Hackathon weekends: building, breaking and shipping with friends.</p><button class="gl-zoom" type="button" data-lb="[{&quot;src&quot;: &quot;public/media/wichacks.webp?v=20261208&quot;, &quot;alt&quot;: &quot;Pree with her hackathon team at WiCHacks&quot;}]" data-i="0" data-cap="WiCHacks &amp; BrickHack">View larger <span aria-hidden="true">⤢</span></button></aside></div>
-      <div class="gf" data-side="right" style="--x:25.000%;--y:46.237%;--w:43.000%;--i:3"><button class="gf-btn" type="button" aria-expanded="false" aria-controls="gl-wise" aria-label="Women in Software Engineering (WISE) → WISE Elite: museum label"><span class="cf walnut"><span class="cmat"><img src="public/media/collage/wise_graduation.webp?v=20261212" width="1000" height="666" alt="" loading="lazy" decoding="async"></span></span></button><span class="plate" aria-hidden="true"><b>WISE → WISE Elite</b><i>Undergrad · BVRIT</i></span><aside class="gl" id="gl-wise" hidden><h4>Women in Software Engineering (WISE) → WISE Elite</h4><p>First WISE, then selected into WISE Elite: Women in Software Engineering, all through my B.Tech at BVRIT (2018–2022), wrapped up with a certificate on stage and the biggest smile in the room.</p><!-- TODO: exact years for WISE and WISE Elite, and what WISE Elite involved (how the selection worked, what we built or learned) --><button class="gl-zoom" type="button" data-lb="[{&quot;src&quot;: &quot;public/media/wise_graduation.webp?v=20261212&quot;, &quot;alt&quot;: &quot;Pree receiving her Women in Software Engineering (WISE) certificate on stage at BVRIT Hyderabad&quot;}]" data-i="0" data-cap="Women in Software Engineering (WISE) → WISE Elite">View larger <span aria-hidden="true">⤢</span></button></aside></div>
+      <div class="gf" data-side="right" style="--x:25.000%;--y:46.237%;--w:43.000%;--i:3"><button class="gf-btn" type="button" aria-expanded="false" aria-controls="gl-wise" aria-label="Women in Software Engineering (WISE) → WISE Elite: museum label"><span class="cf walnut"><span class="cmat"><img src="public/media/collage/wise_graduation.webp?v=20261213" width="1000" height="666" alt="" loading="lazy" decoding="async"></span></span></button><span class="plate" aria-hidden="true"><b>WISE → WISE Elite</b><i>Undergrad · BVRIT</i></span><aside class="gl" id="gl-wise" hidden><h4>Women in Software Engineering (WISE) → WISE Elite</h4><p>First WISE, then selected into WISE Elite: Women in Software Engineering, all through my B.Tech at BVRIT (2018–2022), wrapped up with a certificate on stage and the biggest smile in the room.</p><!-- TODO: exact years for WISE and WISE Elite, and what WISE Elite involved (how the selection worked, what we built or learned) --><button class="gl-zoom" type="button" data-lb="[{&quot;src&quot;: &quot;public/media/wise_graduation.webp?v=20261213&quot;, &quot;alt&quot;: &quot;Pree receiving her Women in Software Engineering (WISE) certificate on stage at BVRIT Hyderabad&quot;}]" data-i="0" data-cap="Women in Software Engineering (WISE) → WISE Elite">View larger <span aria-hidden="true">⤢</span></button></aside></div>
       <div class="gf" data-side="right" style="--x:4.000%;--y:45.161%;--w:18.000%;--i:4"><button class="gf-btn" type="button" aria-expanded="false" aria-controls="gl-chingay" aria-label="Chingay Parade Singapore · 2015: museum label"><span class="cf steel"><span class="cmat"><img src="public/media/collage/chingay_2015.webp?v=20261208" width="695" height="1000" alt="" loading="lazy" decoding="async"></span></span></button><span class="plate" aria-hidden="true"><b>Chingay Parade</b><i>Singapore · 2015</i></span><aside class="gl" id="gl-chingay" hidden><h4>Chingay Parade, Singapore (2015)</h4><p>Community service with the People&#x27;s Association, Singapore.</p><button class="gl-zoom" type="button" data-lb="[{&quot;src&quot;: &quot;public/media/chingay_2015.webp?v=20261208&quot;, &quot;alt&quot;: &quot;Pree in costume at the Chingay Parade, Singapore&quot;}]" data-i="0" data-cap="Chingay Parade, Singapore (2015)">View larger <span aria-hidden="true">⤢</span></button></aside></div>
       <div class="gf" data-side="left" style="--x:69.000%;--y:73.118%;--w:29.000%;--i:5"><button class="gf-btn" type="button" aria-expanded="false" aria-controls="gl-acsis" aria-label="ACSIS Gold medal: museum label"><span class="cf walnut"><span class="cmat"><img src="public/media/collage/acsis_gold_medal.webp?v=20261208" width="692" height="390" alt="" loading="lazy" decoding="async"></span></span></button><span class="plate" aria-hidden="true"><b>ACSIS</b><i>Gold medal</i></span><aside class="gl" id="gl-acsis" hidden><h4>ACSIS gold medal and school badminton team</h4><p>ACSIS gold medal, and my school badminton team.</p><button class="gl-zoom" type="button" data-lb="[{&quot;src&quot;: &quot;public/media/acsis_gold_medal.webp?v=20261208&quot;, &quot;alt&quot;: &quot;Pree&#x27;s school team with their ACSIS gold medals&quot;}, {&quot;src&quot;: &quot;public/media/school_badminton_team.webp?v=20261208&quot;, &quot;alt&quot;: &quot;The school badminton team, Singapore&quot;}]" data-i="0" data-cap="ACSIS gold medal and school badminton team">View larger <span aria-hidden="true">⤢</span></button></aside></div>
       <div class="gf" data-side="left" style="--x:71.000%;--y:39.785%;--w:27.000%;--i:6"><button class="gf-btn" type="button" aria-expanded="false" aria-controls="gl-badminton" aria-label="School badminton Team: museum label"><span class="cf oak"><span class="cmat"><img src="public/media/collage/school_badminton_team.webp?v=20261208" width="800" height="600" alt="" loading="lazy" decoding="async"></span></span></button><span class="plate" aria-hidden="true"><b>School badminton</b><i>Team</i></span><aside class="gl" id="gl-badminton" hidden><h4>ACSIS gold medal and school badminton team</h4><p>ACSIS gold medal, and my school badminton team.</p><button class="gl-zoom" type="button" data-lb="[{&quot;src&quot;: &quot;public/media/acsis_gold_medal.webp?v=20261208&quot;, &quot;alt&quot;: &quot;Pree&#x27;s school team with their ACSIS gold medals&quot;}, {&quot;src&quot;: &quot;public/media/school_badminton_team.webp?v=20261208&quot;, &quot;alt&quot;: &quot;The school badminton team, Singapore&quot;}]" data-i="1" data-cap="ACSIS gold medal and school badminton team">View larger <span aria-hidden="true">⤢</span></button></aside></div>
@@ -1462,15 +1466,15 @@ function penArrow(x1,y1,x2,y2,k){
 }
 /* ---------- navbar: one line always. If the items don't fit (any width, any zoom), the section links fold into "Menu ✿", Contact
    stays as its own button while there's room (else it joins the menu). Measured with a ResizeObserver, plus font load. ---------- */
-{const nav=document.querySelector('nav'),wrap=nav.querySelector('.wrap'),links=$('nav-links'),menu=$('nav-menu'),contact=nav.querySelector('.nav-contact');
+{const nav=document.querySelector('nav'),wrap=nav.querySelector('.wrap'),links=$('nav-links'),menu=$('nav-menu'),contact=nav.querySelector('.nav-contact'),resume=nav.querySelector('.nav-resume');
  const over=()=>wrap.scrollWidth>wrap.clientWidth+1;
  const setOpen=on=>{nav.classList.toggle('open',on);menu.setAttribute('aria-expanded',on)};
  function fit(){const wasOpen=nav.classList.contains('open');
-   if(contact.parentElement!==wrap)wrap.insertBefore(contact,menu);
+   if(contact.parentElement!==wrap)wrap.insertBefore(contact,menu);if(resume.parentElement!==wrap)wrap.insertBefore(resume,menu);
    nav.classList.remove('collapsed','tight','open');
-   if(over()){nav.classList.add('collapsed');if(over()){nav.classList.add('tight');links.appendChild(contact)}}
+   if(over()){nav.classList.add('collapsed');links.insertBefore(resume,links.firstChild);if(over()){nav.classList.add('tight');links.appendChild(contact)}}   // Resume heads the menu
    if(wasOpen&&nav.classList.contains('collapsed'))setOpen(true);else menu.setAttribute('aria-expanded','false');
-   requestAnimationFrame(()=>placeCv())}   // (next frame: the hero is set up by then)
+   }
  window.fitNav=fit;
  let navW=-1;new ResizeObserver(()=>{const w=wrap.clientWidth;if(w!==navW){navW=w;requestAnimationFrame(fit)}}).observe(wrap);   // width only (zoom changes it too): folding changes the height
  (document.fonts?document.fonts.ready:Promise.resolve()).then(fit);addEventListener('load',fit);fit();
@@ -1615,32 +1619,10 @@ function placeNotes(G){
     const tx=G.A+10;
     noteAt(anMe,tx,y-10,penArrow(tx+sw*.55,y+16,hx+hw*.33,top+hy+hh*.25,-.25));
   }
-  placeCv();
 }
 let notesDrawn=false,btnSeen=false,pulsed=false;
-// "find my resume here": a pen note just under the masthead, its arrow curving up to the nav's Contact link (phones: a short note,
-// no arrow). Hidden if it would touch the puzzle, the parrot, the plant or another note.
-function placeCv(){const el=$('an-cv'),sp=el.querySelector('span'),path=el.querySelector('path'),nav=document.querySelector('nav'),play=$('play'),
-    link=nav.querySelector('.nav-contact'),menu=$('nav-menu');if(!link)return;
-  // the note points at Contact when it's on the bar, otherwise at the Menu button (Contact is inside it); the arrow is ONE fixed
-  // hand-drawn shape (same size at every width and zoom), so the note is placed relative to its target, never the other way round
-  const tgt=nav.classList.contains('tight')?menu:link;sp.textContent='find my resume here';el.hidden=false;
-  const pr=play.getBoundingClientRect(),tr=tgt.getBoundingClientRect(),sw=sp.offsetWidth,sh=sp.offsetHeight;
-  const AX=180,AY=30;                                                               // the arrow: 180 px across, 30 px up, always (it arcs over the perched parrot)
-  const tip=[tr.left+tr.width*.5-pr.left,Math.max(tr.bottom,nav.getBoundingClientRect().bottom)-pr.top+6];   // under the target's middle, just below the bar (never hidden behind it)
-  const blocked=(b,...more)=>[frame,parrot,plant,$('an-hover').querySelector('span'),$('hello'),...more].some(e=>{if(!e||e.hidden||(e.closest&&e.closest('[hidden]')))return false;const r=e.getBoundingClientRect();
-    return r.width&&r.left<b.r+8&&r.right>b.l-8&&r.top<b.b+8&&r.bottom>b.t-8});
-  // 1) note + arrow, the note ending where the arrow begins
-  let S=[tip[0]-AX,tip[1]+AY],tx=S[0]-sw-6,ty=S[1]-sh*.55;
-  if(tx>=8&&!blocked({l:pr.left+tx,t:pr.top+ty,r:pr.left+S[0],b:pr.top+ty+sh})){sp.style.left=tx+'px';sp.style.top=ty+'px';path.setAttribute('d',penArrow(S[0],S[1],tip[0],tip[1],-.12));return}
-  // 2) no room for that: just the note, tucked right under its target (no arrow at all)
-  //    (right under it, or just left of the perched parrot beside it, whichever is free)
-  path.setAttribute('d','');ty=Math.max(tip[1]+2,nav.getBoundingClientRect().bottom-pr.top+10);const pa=parrot.getBoundingClientRect();
-  const xs=[tr.right-pr.left-sw].concat(pa.width?[pa.left-pr.left-sw-12]:[]).map(x=>Math.max(8,Math.min(pr.width-sw-8,x)));
-  tx=xs.find(x=>!blocked({l:pr.left+x,t:pr.top+ty,r:pr.left+x+sw,b:pr.top+ty+sh},nav.querySelector('.brand')));
-  el.hidden=tr.width===0||tx===undefined;if(!el.hidden){sp.style.left=tx+'px';sp.style.top=ty+'px'}}   // never over anything: then it simply isn't shown
 const anBtn=$('an-btn');
-function drawNotes(){if(notesDrawn)return;notesDrawn=true;$('an-cv').classList.add('drawn');anHover.classList.add('drawn');anMe.classList.add('drawn');if(btnSeen)anBtn.classList.add('drawn')}
+function drawNotes(){if(notesDrawn)return;notesDrawn=true;anHover.classList.add('drawn');anMe.classList.add('drawn');if(btnSeen)anBtn.classList.add('drawn')}
 new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){btnSeen=true;if(notesDrawn)anBtn.classList.add('drawn')}}),{threshold:.9}).observe(anBtn);
 
 // placeholder SVG character: mood + gaze

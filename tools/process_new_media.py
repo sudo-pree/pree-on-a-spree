@@ -1,7 +1,7 @@
 """Process the Dec 2026 additions with the same pipeline as process_media.py (its functions are reused as-is):
   media_raw/sketches/sketch_10..13.jpg (no crop; pencil sketch 11 only level-stretched) -> media/sketch_N.webp (max 1400) + media/art/sketch_N.webp (640 px tall, the Paint & thread strip)
   media_raw/wise/WISE_Graduation.PNG -> media/wise_graduation.webp (true colour, max 1400) + media/collage/wise_graduation.webp (1000)
-The certificate on stage in the graduation photo is blurred. Auto-orient, metadata (EXIF/GPS) stripped (fresh RGB images), HEIC via macOS sips. Usage: python tools/process_new_media.py <tmpdir>"""
+Auto-orient, metadata (EXIF/GPS) stripped (fresh RGB images), HEIC via macOS sips. Usage: python tools/process_new_media.py <tmpdir>"""
 import sys, os
 src = open(os.path.join(os.path.dirname(__file__), 'process_media.py')).read()
 exec(src[:src.index("NAMES={")])                       # load(), fit(), truecolor(), artwork() and the constants, nothing else
@@ -24,8 +24,7 @@ for n in (10, 11, 12, 13):
     a = out.resize((round(out.width * 640 / out.height), 640), Image.LANCZOS) if out.height > 640 else out
     a.save(f'{OUT}/art/{name}.webp', 'WEBP', quality=80, method=6); done.append((name, out.size, a.size))
 from PIL import ImageDraw, ImageFilter
-# the certificate folder held up on stage (logos, signatures, an ID photo, the name): blurred, as fractions of the photo's size
-BLUR = {'wise_graduation': [(.394, .440), (.526, .502), (.656, .520), (.649, .704), (.502, .690), (.391, .610)]}
+BLUR = {}   # nothing is blurred (the certificate in the graduation photo is shown as-is, by request)
 def blur_region(im, poly):
     m = Image.new('L', im.size, 0); ImageDraw.Draw(m).polygon([(x * im.width, y * im.height) for x, y in poly], fill=255)
     m = m.filter(ImageFilter.GaussianBlur(4)); return Image.composite(im.filter(ImageFilter.GaussianBlur(im.width / 140)), im, m)
