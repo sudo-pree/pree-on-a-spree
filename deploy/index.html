@@ -339,6 +339,10 @@ h1,h2{filter:url(#ink)}   /* faint uneven ink on large headings only (opacity sp
 .pc-back .pts{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:3px}
 .pc-back .pts li{font-size:15.5px;line-height:25px;color:var(--ink)}
 .pc-back .stack{margin-top:2px;padding-top:4px}
+.pc-note{margin:2px 0 -4px;font:italic 400 15px/1.5 var(--read);color:var(--ink)}
+.pc-post{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;padding:6px 12px 5px;border:1.5px solid var(--ink);border-radius:2px;background:var(--paper);color:var(--ink);text-decoration:none;font:600 14px/1.35 var(--ui);box-shadow:2px 2px 0 rgba(42,28,20,.18)}
+.pc-post:hover{color:var(--spot);border-color:var(--spot)}
+.pc-post:focus-visible{outline:2px solid var(--pen);outline-offset:3px}
 .pc-back .sig{margin-top:auto}
 .postcard .msg{padding:22px;border-right:1px dashed var(--hair);display:flex;flex-direction:column;gap:6px}
 .postcard .msg h3{margin:0}
@@ -961,7 +965,7 @@ nav.collapsed .brand small{white-space:normal;font-size:12.5px;line-height:1.25}
           <div class="msg"><img class="pc-logo" src="public/art/logos/logo-cloudflare.png?v=20261210" alt="Cloudflare logo" width="512" height="173" loading="lazy" decoding="async"><span class="k">Cloudflare · Austin, TX, USA</span><h3>Software Engineer Intern, SSL/TLS Team</h3><p class="when">Jun 2026 – Aug 2026</p><span class="sig">Pree</span></div>
           <div class="addr" aria-hidden="true"><div class="pstamp" style="--rot:-2.5deg"><img src="public/art/objects/stamp-austin.webp?v=20261206" alt="" loading="lazy" decoding="async"><span class="den">25¢</span><span class="plc">AUSTIN, TX</span></div><svg class="pm" viewBox="0 0 150 100"></svg><i class="ln"></i><i class="ln"></i><i class="ln"></i></div>
         </div>
-        <div class="face pc-back"><ul class="pts"><li>Within six weeks, designed and built a Go suppression system for certificate-issuance alerts across the certificate transparency and ordering services, cutting 650,000+ unnecessary emails that customers had called too noisy.</li><li>Worked with certificate data on PostgreSQL running on production Kubernetes, partnering with senior engineers on design and code reviews for security-critical systems.</li><li>Used AI across the whole SDLC in OpenCode + Claude: spec drafting, implementation, evaluating AI output, and AI code review before senior review.</li></ul><div class="stack"><span>Go</span><span>PostgreSQL</span><span>Docker</span><span>Kubernetes</span></div><span class="sig">Pree</span></div>
+        <div class="face pc-back"><ul class="pts"><li>Within six weeks, designed and built a Go suppression system for certificate-issuance alerts across the certificate transparency and ordering services, cutting 650,000+ unnecessary emails that customers had called too noisy.</li><li>Worked with certificate data on PostgreSQL running on production Kubernetes, partnering with senior engineers on design and code reviews for security-critical systems.</li><li>Used AI across the whole SDLC in OpenCode + Claude: spec drafting, implementation, evaluating AI output, and AI code review before senior review.</li></ul><p class="pc-note">Co-authored the GA announcement.</p><a class="pc-post" href="https://blog.cloudflare.com/certificate-transparency-monitoring-ga/" target="_blank" rel="noopener" tabindex="-1">✎ Read my launch post on the Cloudflare blog <span aria-hidden="true">↗</span><span class="sr-only"> (“Certificate Transparency Monitoring is now generally available”, Aug 13, 2026; opens in a new tab)</span></a><div class="stack"><span>Go</span><span>PostgreSQL</span><span>Docker</span><span>Kubernetes</span></div><span class="sig">Pree</span></div>
       </div>
       <button class="flip" type="button" aria-pressed="false" aria-label="Flip the Cloudflare postcard">↻ flip</button>
     </article>
@@ -2021,7 +2025,14 @@ function trunkJourney(j,cfg,sec){
   // speed: ~17% slower than the old average walk (W ms for the trunk), with a gentle ease-in (TI) and ease-out (TO)
   const V=(S-s0)/W*.83,TI=450,TO=750,TC=Math.max(0,D/V-(TI+TO)/2),M=TI+TC+TO;
   const dist=t=>{t=Math.max(0,Math.min(M,t));if(t<TI)return V*t*t/(2*TI);let d=V*TI/2;if(t<TI+TC)return d+V*(t-TI);d+=V*TC;const q=t-TI-TC;return Math.min(D,d+V*(q-q*q/(2*TO)))};
-  j.mleDur=GO+M;                                                          // total journey length (ms), for QA
+  j.mleDur=GO+M;                                                          // total journey length (ms), for QA (unchanged)
+  // Brisker: it covers the trunk by ~82% of the journey in three dashes (accelerate, then brake into a 150 ms stop with a tail
+  // flick), pauses, and hops the last bit onto its landing spot exactly at the end. The page scrolls on a smooth eased progress
+  // over the whole journey, so the squirrel runs a little ahead of it (kept on screen).
+  const HOPD=Math.min(bl*.9,(S-s0)*.08),DW=D-HOPD,TEND=M*.82,PZ=150,THOP=M-340,SEG=[.42,.33,.25];
+  const TR=TEND-PZ*(SEG.length-1),seg=[];{let t=0,d=0;SEG.forEach((f,i)=>{seg.push({t0:t,t1:t+TR*f,d0:d,d1:d+DW*f});t+=TR*f+(i<SEG.length-1?PZ:0);d+=DW*f})}
+  const run=t=>{for(const g of seg){if(t<g.t0)return {u:g.d0,pause:g.t0-t};if(t<=g.t1){const q=(t-g.t0)/(g.t1-g.t0);return {u:lerp(g.d0,g.d1,q*q*(3-2*q))}}}return {u:DW,pause:t-TEND}};   // a dash: accelerate, then brake
+  const camU=t=>D*easeSine(Math.min(1,t/M));
   const R0=HEAD.peek.ang-HEAD.climb.ang;                                  // the climbing sprite's angle that matches the peek pose's head
   const STRIDE=bl*6/5;                                                    // one full walk cycle (6 frames)
   const maxY=document.documentElement.scrollHeight-VH,t0=performance.now();let stopped=false,camY=scrollY,cut=false;
@@ -2036,16 +2047,20 @@ function trunkJourney(j,cfg,sec){
     let y=P0[1];
     if(ms>=GO){
       doCut();
-      const t=ms-GO,u=dist(t),p=pos(u),k=smooth(Math.min(1,t/250));      // its body turns from the peek angle to the path's tangent over ~250 ms, while moving
+      const t=ms-GO,r=t<THOP?run(t):{u:DW+HOPD*smooth((t-THOP)/340)},u=r.u,p=pos(u),k=smooth(Math.min(1,t/250));   // its body turns from the peek angle to the path's tangent over ~250 ms, while moving
       let dr=p.rot-R0;dr=((dr+540)%360)-180;
-      spr.show(Math.floor(u/(bl/5))+2);                                   // +2: the cut lands mid-stride
-      place(spr,p.x,p.y,R0+dr*k,1,1,PAW);y=p.y;
+      let lift=0,flick=0;
+      if(t>=THOP){const q=Math.min(1,(t-THOP)/340);lift=bl*.42*Math.sin(Math.PI*q);spr.show(3)}            // the hop: off the bark and down again, along the trunk's curve
+      else{spr.show(Math.floor(u/(bl/7))+2);                              // +2: the cut lands mid-stride; quicker feet (bl/7 per frame)
+        if(r.pause!==undefined&&t<TEND){const q=1-Math.min(1,(seg.find(g=>g.t0>t)||{t0:t}).t0-t)/PZ;flick=4*Math.sin(q*Math.PI*3)*(1-q)}}   // a tail flick while it stops
+      const e=u>=D0?path.at(s0+Math.min(S-s0,u-D0)):null,nx=e?e.dy:0,ny=e?-e.dx:0;   // the trunk's outward normal: the hop lifts off along it
+      place(spr,p.x+nx*lift,p.y+ny*lift,R0+dr*k+flick,1,1,PAW);y=p.y;
       if(u>D0-4)trunk.reveal(s0+(u-D0)+46);                              // grows just ahead of its feet
       if(spr.capT)spr.capT.style.transform=`rotate(${(5*Math.sin(2*Math.PI*u/STRIDE)).toFixed(2)}deg)`;   // the tassel swings with the stride
       if(t>=M){end();return}
     }
-    if(ms>=GO){const want=Math.max(0,Math.min(maxY,y-VH*.46)),k=smooth((ms-GO)/450);   // the page moves only while the squirrel does: still until it sets off,
-      scrollTo({top:lerp(camY,want,k),behavior:'instant'})}                              // then blends in and tracks its position exactly (so both stop together)
+    if(ms>=GO){const cy=pos(camU(ms-GO)).y,want=Math.max(0,Math.min(maxY,Math.max(cy-VH*.46,y-VH*.72))),k=smooth((ms-GO)/450);   // smooth eased progress; the squirrel
+      scrollTo({top:lerp(camY,want,k),behavior:'instant'})}                              // runs ahead of it but never off the bottom of the screen
     requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
@@ -2304,7 +2319,8 @@ function settleStamp(c){const m=c.querySelector('.pm');if(!m)return;const i=stam
   if(stampEl&&stampCur===m)stampEl.style.visibility='hidden'}   // (and the per-frame guard keeps it off any turned card)
 document.querySelectorAll('.postcard').forEach(c=>{
   const b=c.querySelector('.flip');
-  const set=on=>{if(on)settleStamp(c);c.classList.toggle('flipped',on);b.setAttribute('aria-pressed',on)};
+  const set=on=>{if(on)settleStamp(c);c.classList.toggle('flipped',on);b.setAttribute('aria-pressed',on);c.querySelectorAll('.pc-back a').forEach(a=>a.tabIndex=on?0:-1)};
+  c.querySelectorAll('.pc-back a').forEach(a=>a.addEventListener('click',e=>e.stopPropagation()));   // opening the post never flips the card
   b.addEventListener('click',e=>{e.stopPropagation();set(!c.classList.contains('flipped'))});
   c.addEventListener('click',e=>{if(e.target.closest('a,button'))return;set(!c.classList.contains('flipped'))});
 });
