@@ -325,7 +325,7 @@ h1,h2{filter:url(#ink)}   /* faint uneven ink on large headings only (opacity sp
 /* Experience: postcards (newest first) that flip to show the back: a click/tap or the flip button (hover only lifts them) */
 .posts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));gap:30px;position:relative;align-items:start}
 .postcard{position:relative;perspective:1400px;will-change:transform}
-.pc-in{position:relative;display:grid;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,.7,.3,1),height .45s ease}
+.pc-in{position:relative;display:grid;-webkit-transform-style:preserve-3d;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,.7,.3,1),height .45s ease}
 .postcard.flipped .pc-in{transform:rotateY(180deg)}
 .postcard{transition:translate .25s ease,rotate .25s ease}
 .postcard::after{content:"tap to flip";position:absolute;right:14px;top:-25px;font:400 19px/1 var(--pen-font);color:var(--pen);opacity:0;transition:opacity .2s;pointer-events:none}
@@ -333,7 +333,8 @@ h1,h2{filter:url(#ink)}   /* faint uneven ink on large headings only (opacity sp
 @media(hover:hover) and (pointer:fine){.postcard:hover{translate:0 -4px;rotate:-.5deg}.postcard:hover::after{opacity:1}}
 .face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#FBF5E6;border:1px solid var(--hair);border-radius:3px;min-height:250px;
   box-shadow:0 1px 0 rgba(42,36,32,.05),0 10px 24px -16px rgba(42,36,32,.4)}
-.pc-front{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.pc-front{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);transform:rotateY(0deg)}   /* an explicit 3D face, so WebKit honours its hidden backface */
+.pc-front .pm,.pc-front .pstamp,.pc-front .pc-logo{-webkit-backface-visibility:hidden;backface-visibility:hidden}   /* composited children (the ink fades in) flip away with the face */
 .pc-back{position:absolute;left:0;right:0;top:0;min-height:100%;transform:rotateY(180deg);padding:20px 24px 46px;display:flex;flex-direction:column;gap:10px;background:#FBF5E6 repeating-linear-gradient(transparent 0 24px,rgba(42,36,32,.1) 24px 25px) 0 20px}
 .pc-back .pts{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:3px}
 .pc-back .pts li{font-size:15.5px;line-height:25px;color:var(--ink)}
@@ -372,6 +373,7 @@ h1,h2{filter:url(#ink)}   /* faint uneven ink on large headings only (opacity sp
 .landed.sql>img{position:absolute;inset:0;width:100%;height:100%;max-width:none}
 .xp-sum{margin:22px 0 0;font:500 16px var(--ui);color:var(--ink-soft)}
 .rstamp{position:absolute;max-width:none;pointer-events:none;z-index:4;transform-origin:50% 92%;will-change:transform,opacity}
+.rstamp.off{visibility:hidden}   /* over a turned card */
 .tags{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:0 0 10px}
 .tags li{font:500 14px/1.7 var(--ui);border:1px solid var(--hair);color:var(--ink-soft);border-radius:2px;padding:0 8px}
 .tags.methods li{border-style:dashed}
@@ -1470,7 +1472,7 @@ function penArrow(x1,y1,x2,y2,k){
    if(wasOpen&&nav.classList.contains('collapsed'))setOpen(true);else menu.setAttribute('aria-expanded','false');
    requestAnimationFrame(()=>placeCv())}   // (next frame: the hero is set up by then)
  window.fitNav=fit;
- new ResizeObserver(()=>requestAnimationFrame(fit)).observe(wrap);
+ let navW=-1;new ResizeObserver(()=>{const w=wrap.clientWidth;if(w!==navW){navW=w;requestAnimationFrame(fit)}}).observe(wrap);   // width only (zoom changes it too): folding changes the height
  (document.fonts?document.fonts.ready:Promise.resolve()).then(fit);addEventListener('load',fit);fit();
  menu.addEventListener('click',()=>{const on=!nav.classList.contains('open');setOpen(on);if(on){const a=links.querySelector('a');a&&a.focus()}});
  links.addEventListener('click',e=>{if(e.target.closest('a'))setOpen(false)});
@@ -1752,7 +1754,7 @@ function startIntroClip(msToLock){
 function startIntro(){if(!started){started=true;assemble()}}
 $('replay').addEventListener('click',assemble);
 
-let roW=0;new ResizeObserver(()=>{const w=heroEl.clientWidth;if(w!==roW){roW=w;layout()}}).observe(heroEl);   // width only: layout changes the height
+let roW=0;new ResizeObserver(()=>{const w=heroEl.clientWidth;if(w!==roW){roW=w;requestAnimationFrame(layout)}}).observe(heroEl);   // width only: layout changes the height
 addEventListener('resize',()=>layout());
 layout();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(layout);
@@ -2237,17 +2239,21 @@ function buildPostmark(svg,card){
 }
 document.querySelectorAll('.postcard').forEach(c=>buildPostmark(c.querySelector('.pm'),c));
 function inkMark(m){
-  m.classList.add('inked');if(reduce)return;
+  m.classList.add('inked');if(reduce||m._snap)return;
   const b=m.classList.contains('due')?'rotate(-6deg) ':'';m.animate([{opacity:0,transform:b+'scale(1.07)'},{opacity:.88,transform:b+'scale(1)'}],{duration:150,easing:'ease-out'});
 }
 // ONE stamp block does the rounds: it comes in, presses the first mark (a small shake, the ink appears at the press), lifts, glides
 // over to the next card and presses again, and so on; then it lifts away. Marks that come into view meanwhile join the queue.
-const stampQ=[];let stampBusy=false;
+const stampQ=[];let stampBusy=false,stampEl=null,stampCur=null;
 function pressStamp(m){
   if(!m||m._inked||m._q)return;m._q=true;stampIO.unobserve(m);
   if(reduce){m._inked=true;m.classList.add('inked');return}
   stampQ.push(m);if(!stampBusy)stampTour();
 }
+// while the stamp block tours, it is never drawn over a card that is turned over (or turning): checked every frame
+function guard(st){(function f(){if(!st.isConnected)return;const q=st.getBoundingClientRect();
+  const over=[...document.querySelectorAll('#exp .postcard.flipped')].some(c=>{const r=c.getBoundingClientRect();return q.left<r.right&&q.right>r.left&&q.top<r.bottom&&q.bottom>r.top});
+  st.classList.toggle('off',over);requestAnimationFrame(f)})()}
 async function stampTour(){
   stampBusy=true;const box=document.querySelector('#exp .posts');let st=null,cur=null,w=0,h=0;
   const at=m=>{const b=box.getBoundingClientRect(),r=m.getBoundingClientRect();return [r.left+r.width*52/170-b.left,r.top+r.height*.5-b.top,r.height]};
@@ -2255,10 +2261,12 @@ async function stampTour(){
   const go=(kf,D,ease)=>st.animate(kf,{duration:D,easing:ease||'linear',fill:'forwards'}).finished.catch(()=>{});
   while(stampQ.length){
     stampQ.sort((x,y)=>x.compareDocumentPosition(y)&Node.DOCUMENT_POSITION_FOLLOWING?-1:1);   // page order
-    const m=stampQ.shift();if(m._inked)continue;const p=at(m);
+    const m=stampQ.shift();if(m._inked)continue;
+    if(m.closest('.postcard').classList.contains('flipped')){m._inked=m._snap=true;m.classList.add('inked');continue}   // turned over: inked in place, no trip over its back
+    const p=at(m);stampCur=m;if(st&&st.style.visibility==='hidden'){st.remove();st=null}   // it stepped away from a turned card: a fresh one comes in
     if(!st){h=Math.max(78,Math.min(118,p[2]*1.1));w=h*412/533;
       st=document.createElement('img');st.src=OBJ_DIR+'stamp.webp?v=20261206';st.alt='';st.className='rstamp';
-      Object.assign(st.style,{width:w+'px',height:h+'px',left:'0px',top:'0px'});box.appendChild(st);
+      Object.assign(st.style,{width:w+'px',height:h+'px',left:'0px',top:'0px'});box.appendChild(st);stampEl=st;guard(st);
       await go([{transform:K(p,-84,-6),opacity:0},{transform:K(p,-58,-4),opacity:1}],320,'ease-out')}      // comes in, held up
     else{const d=Math.hypot(p[0]-cur[0],p[1]-cur[1]),top=Math.min(cur[1],p[1]);                          // lift, glide over in an arc
       await go([{transform:K(cur)},{transform:K(cur,-52,-3),offset:.22},{transform:K([(cur[0]+p[0])/2,top],-92,2),offset:.6},{transform:K(p,-58,-4)}],Math.min(950,420+d*.35),'ease-in-out')}
@@ -2268,7 +2276,7 @@ async function stampTour(){
     cur=p;
   }
   if(st){await go([{transform:K(cur),opacity:1},{transform:K(cur,-50,4),opacity:1,offset:.5},{transform:K(cur,-84,7),opacity:0}],420,'ease-in');st.remove()}
-  stampBusy=false;if(stampQ.length)stampTour();
+  stampEl=stampCur=null;stampBusy=false;if(stampQ.length)stampTour();
 }
 const expBusy=()=>{const a=ARR.get('exp');return !!((J&&J.id==='exp'&&!J.dealt)||(a&&!a.dealt))};   // postcards still in (or coming out of) the envelope
 const stampIO=new IntersectionObserver(es=>es.forEach(x=>{
@@ -2307,9 +2315,14 @@ function dealCards(j,env,fast){
   T(START+3*GAP+D,()=>{j.dealt=true});
 }
 // postcards flip ONLY on a click/tap anywhere on the card or the flip button (Enter/Space); hover just lifts them
+// turning a card over mid-stamp: its mark is snapped to "landed" (inked on the FRONT face) and the traveling stamp block steps out of
+// sight at once, so nothing of either is ever over the back; the round carries on with the other cards
+function settleStamp(c){const m=c.querySelector('.pm');if(!m)return;const i=stampQ.indexOf(m);if(i>=0)stampQ.splice(i,1);
+  if((i>=0||stampCur===m)&&!m._inked){m._inked=m._snap=true;m.classList.add('inked')}
+  if(stampEl&&stampCur===m)stampEl.style.visibility='hidden'}   // (and the per-frame guard keeps it off any turned card)
 document.querySelectorAll('.postcard').forEach(c=>{
   const b=c.querySelector('.flip');
-  const set=on=>{c.classList.toggle('flipped',on);b.setAttribute('aria-pressed',on)};
+  const set=on=>{if(on)settleStamp(c);c.classList.toggle('flipped',on);b.setAttribute('aria-pressed',on)};
   b.addEventListener('click',e=>{e.stopPropagation();set(!c.classList.contains('flipped'))});
   c.addEventListener('click',e=>{if(e.target.closest('a,button'))return;set(!c.classList.contains('flipped'))});
 });
@@ -2583,10 +2596,10 @@ const secOut=id=>{const r=$(id).getBoundingClientRect();return r.bottom<=0||r.to
 // as soon as its area has fully left the viewport. No time-based cooldowns anywhere.
 const navH=()=>document.querySelector('nav').offsetHeight;
 function areaOf(id){const d=(id==='exp'?postsEl:document.querySelector(JOURNEYS[id].dest)).getBoundingClientRect(),h=Math.max(1,Math.min(d.height,innerHeight*.5)),t=navH();
-  return {vis:Math.max(0,Math.min(d.top+h,innerHeight)-Math.max(d.top,t))/h,out:d.top+h<=t||d.top>=innerHeight}}
+  return {vis:Math.max(0,Math.min(d.top+h,innerHeight)-Math.max(d.top,t))/h,out:d.bottom<=t||d.top>=innerHeight}}   // out: the WHOLE object (every postcard) has left
 const DUR={ds:1650,ops:1800,swe:2050,mle:1750,edu:1250};                                   // how long each arrival's motion runs (ms)
 const finished=a=>a.instant||(a.id==='exp'?!!a.dealt:performance.now()>=a.doneAt);
-function unstamp(){stampQ.length=0;document.querySelectorAll('#exp .pm').forEach(m=>{m.classList.remove('inked');m._inked=m._q=false;stampIO.observe(m)})}   // the stamps do their round again next time
+function unstamp(){stampQ.length=0;document.querySelectorAll('#exp .pm').forEach(m=>{m.classList.remove('inked');m._inked=m._q=m._snap=false;stampIO.observe(m)})}   // the stamps do their round again next time
 function rearm(id){const a=ARR.get(id);if(a)returnHome(true,a);if(J&&J.id===id&&J.phase==='landed')returnHome(true);
   if(id==='exp'){expPre=false;postsEl.querySelectorAll('.postcard.wait').forEach(c=>c.classList.remove('wait'));if(!reduce)unstamp()}arrDone.delete(id);delete seen[id]}
 function rearmOut(){for(const id of ARR_IDS){if(J&&J.id===id&&J.phase==='flying')continue;const A=areaOf(id),a=ARR.get(id);
