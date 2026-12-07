@@ -419,6 +419,7 @@ h1,h2{filter:url(#ink)}   /* faint uneven ink on large headings only (opacity sp
 /* masthead */
 nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--paper) 94%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
 nav .wrap{position:relative;display:flex;flex-wrap:nowrap;gap:12px;align-items:center;padding:8px max(4vw,16px);max-width:1320px}
+@media(min-width:1440px){nav .wrap{padding-inline:70px}}   /* 1320 - 2x70 = 1180, the hero frame's width: PREE lines up with its left edge, Resume with its right */
 .nav-links{display:flex;flex-wrap:nowrap;gap:12px;align-items:center}
 nav .wrap>*,.nav-links>a{flex-shrink:0}   /* items keep their width, so an overflow is real and measurable (then the menu takes over) */
 nav.collapsed .brand{flex-shrink:1;min-width:120px}   /* folded: the brand may narrow (its subtitle wraps) before Contact joins the menu */
