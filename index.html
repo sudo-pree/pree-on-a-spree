@@ -623,7 +623,7 @@ body.tab-hidden .obj *{animation-play-state:paused!important}
 .ahead p{margin:6px 0 0;color:var(--ink-soft);font-size:19px;max-width:62ch}
 .back{font:500 16px var(--ui);white-space:nowrap}
 /* cards: plain paper boxes in columns, thin ink rules between the columns (the first column's rule is clipped away) */
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:28px 41px;overflow:hidden;padding:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px 41px;overflow:hidden;padding:2px}
 .card{position:relative;background:var(--paper);border:1px solid var(--hair);border-radius:2px;padding:22px;display:flex;flex-direction:column;gap:10px;transition:border-color .2s,transform .2s}
 .card::before{content:"";position:absolute;left:-22px;top:0;bottom:0;border-left:1px solid var(--hair)}
 .card:hover{border-color:var(--ink);transform:translateY(-2px)}
@@ -844,6 +844,36 @@ nav.collapsed .nav-links a:last-child{border-bottom:0}
 nav.collapsed .nav-links a:hover{background:var(--paper-2);border-bottom-color:rgba(42,28,20,.2)}
 nav.collapsed .brand small{white-space:normal;font-size:12.5px;line-height:1.25}
 @media(prefers-reduced-motion:reduce){.nav-menu{transition:none}}
+/* project cards with a hook line, bullets and links */
+.card .hook{font:italic 400 18px/1.5 var(--read);color:var(--ink)}
+.card .pts{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+.card .pts li{font-size:16.5px;line-height:1.55;color:var(--ink-soft);text-wrap:pretty}
+.ctag{display:inline-block;padding:0 7px;border:1px dashed var(--ink);border-radius:2px;font-size:13px;line-height:1.6;color:var(--ink)}
+.plinks{display:flex;flex-wrap:wrap;gap:8px;padding-top:2px}
+.gh{display:inline-flex;align-items:center;gap:6px;padding:5px 12px 4px;border:1.5px solid var(--ink);border-radius:2px;background:var(--paper);color:var(--ink);text-decoration:none;font:600 14px/1.35 var(--ui);box-shadow:2px 2px 0 rgba(42,28,20,.18)}
+.gh:hover{color:var(--spot);border-color:var(--spot)}
+.gh:focus-visible{outline:2px solid var(--pen);outline-offset:3px}
+@media(max-width:600px){.card .pts li{font-size:16px}.card .hook{font-size:17px}}
+/* flip project cards: front (title, subtitle, hook, stack) / back (solving, bullets, what I learned, links); the card is as tall
+   as its longer side (both faces share one grid cell), so nothing overflows */
+.card.fcard{padding:0;border:0;background:none;perspective:1600px}
+.card.fcard:hover{border-color:transparent}
+.fc-in{display:grid;height:100%;-webkit-transform-style:preserve-3d;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,.7,.3,1)}
+.fcard.flipped .fc-in{transform:rotateY(180deg)}
+.fc-face{grid-area:1/1;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;padding:22px 22px 52px;background:var(--paper);border:1px solid var(--hair);border-radius:2px;
+  -webkit-backface-visibility:hidden;backface-visibility:hidden}
+.fc-front{transform:rotateY(0deg)}
+.fc-back{transform:rotateY(180deg)}
+.fcard:hover .fc-face{border-color:var(--ink)}
+.fcard .sub{margin:-4px 0 0;font:600 16px/1.4 var(--ui);color:var(--ink)}
+.fc-solve,.fc-learn{margin:0;font:400 16.5px/1.55 var(--read);color:var(--ink)}
+.fc-solve b,.fc-learn b{font:600 13px var(--ui);letter-spacing:.06em;text-transform:uppercase;color:var(--spot)}
+.fc-learn{margin-top:auto;padding-top:6px;border-top:1px dashed var(--hair)}
+.fc-cue{margin-top:auto;align-self:flex-start;font-size:19px;rotate:-1.5deg;color:var(--pen)}
+.fc-front .stack{margin-top:0}
+.fcard .flip{right:12px;bottom:12px}
+.card .ph,.card .ph-li{background:rgba(200,146,46,.2);outline:1px dashed rgba(200,146,46,.8)}   /* placeholders are only ever seen while editing (deploy/ drops them) */
+@media(max-width:600px){.fcard .flip{left:auto;right:12px}.fc-face{padding:18px 18px 50px}}
 </style>
 </head>
 <body>
@@ -933,8 +963,8 @@ nav.collapsed .brand small{white-space:normal;font-size:12.5px;line-height:1.25}
 <section class="band area" id="swe" style="--c:var(--swe)"><div class="wrap">
   <div class="ahead rv"><svg viewBox="-.3 -.3 1.6 1.6" data-e="0,0,-1,-1"></svg><div><h2>Software Engineering</h2><p>Systems built for production: low-latency, scaled to real traffic, and cheap to serve.</p></div><a class="back" href="#play">Back to the puzzle ↑</a><img class="prop rv" data-obj="radio" src="public/art/objects/radio.webp?v=20261206" alt="" width="346" height="360" loading="lazy"></div>
   <div class="grid">
-    <article class="card ph rv" aria-label="Project coming soon"><span class="k">Coming soon</span><h3>Project coming soon</h3><p>A new piece of this puzzle is being built.</p><span class="phnote" aria-hidden="true">more pieces on the way</span></article>
-    <article class="card ph rv" aria-label="Project coming soon"><span class="k">Coming soon</span><h3>Project coming soon</h3><p>A new piece of this puzzle is being built.</p><span class="phnote" aria-hidden="true">more pieces on the way</span></article>
+    <article class="card proj fcard rv" id="p-filum"><div class="fc-in"><div class="fc-face fc-front"><span class="k">Data platform · GraphRAG</span><h3>Filum</h3><p class="sub">Semantic Metrics, Lineage &amp; GraphRAG Q&amp;A Platform</p><p class="hook">One number, one definition, and an answer to “why did it change?” that follows the thread.</p><span class="fc-cue pen-note" aria-hidden="true">flip for the story ↻</span><div class="stack"><span>React</span><span>TypeScript</span><span>Python</span><span>FastAPI</span><span>PostgreSQL/pgvector</span><span>SQLGlot</span><span>Redis</span><span>Docker</span></div></div><div class="fc-face fc-back" inert><p class="fc-solve"><b>Solving →</b> Teams argue over whose dashboard is right, and “why did this metric move?” costs an analyst a day of digging.</p><ul class="pts"><li>Metrics catalog over 8.6M+ warehouse records with one shared definition per KPI (fulfillment SLA, return rate, net unit margin), served in under 50 ms via a YAML-to-SQL compiler (SQLGlot + Pydantic) and Redis caching.</li><li>GraphRAG Q&amp;A: finds the metric, then walks multi-hop lineage (metric → SQL → tables → source), running SQL checks at each hop, and shows the path in an interactive React lineage graph with citations.</li><li class="ph-li">Raised multi-hop answer accuracy from [X]% (vanilla RAG) to [Y]% on [N] questions at [Z] ms p95.</li></ul><p class="fc-learn"><b>What I learned →</b> Most data problems are definition problems. Once metrics and lineage are explicit, even an LLM can follow the thread.</p><div class="plinks"><a class="gh" href="TODO-github-filum" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a></div></div></div><button class="flip" type="button" aria-pressed="false" aria-label="Flip the Filum card">↻ flip</button></article>
+    <article class="card proj fcard rv" id="p-clicklens"><div class="fc-in"><div class="fc-face fc-front"><span class="k">Streaming · <span class="ctag">course project</span></span><h3>ClickLens</h3><p class="sub">Streaming Analytics Pipeline</p><p class="hook">Clicks in, dashboards out, and a watchful eye on the pipe in between.</p><span class="fc-cue pen-note" aria-hidden="true">flip for the story ↻</span><div class="stack"><span>Kafka</span><span>Spark</span><span>PostgreSQL</span><span>Prometheus</span><span>Grafana</span></div></div><div class="fc-face fc-back" inert><p class="fc-solve"><b>Solving →</b> A pipeline you can’t observe is a pipeline you can’t trust.</p><ul class="pts"><li>A pipeline that streams events through Kafka into Spark and stores the results in PostgreSQL, with Prometheus metrics and Grafana dashboards to watch its health.</li></ul><p class="fc-learn"><b>What I learned →</b> Build the dashboards for the pipeline, not just for the data.</p><div class="plinks"><a class="gh" href="TODO-github-clicklens" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a></div></div></div><button class="flip" type="button" aria-pressed="false" aria-label="Flip the ClickLens card">↻ flip</button></article>
   </div>
 </div></section>
 
@@ -952,7 +982,8 @@ nav.collapsed .brand small{white-space:normal;font-size:12.5px;line-height:1.25}
 <section class="band area" id="ops" style="--c:var(--ops)"><div class="wrap">
   <div class="ahead rv"><svg viewBox="-.3 -.3 1.6 1.6" data-e="1,0,0,1"></svg><div><h2>MLOps</h2><p>Getting models out of notebooks and keeping them healthy: pipelines, serving, monitoring.</p></div><a class="back" href="#play">Back to the puzzle ↑</a><img class="prop rv lantern" data-obj="lantern" src="public/art/objects/lantern.webp?v=20261206" alt="" width="193" height="360" loading="lazy"></div>
   <div class="grid">
-    <article class="card rv"><span class="k">Streaming and observability</span><h3>ClickLens</h3><p>End-to-end clickstream analytics: events streamed, processed, stored and monitored in real time, with dashboards for system health.</p><div class="stack"><span>Kafka</span><span>Spark</span><span>PostgreSQL</span><span>Prometheus</span><span>Grafana</span></div></article>
+    <article class="card proj fcard rv" id="p-nodus"><div class="fc-in"><div class="fc-face fc-front"><span class="k">AgenticOps · RAG</span><h3>Nodus</h3><p class="sub">Permission-Aware, Multi-Tenant AgenticOps RAG &amp; Root-Cause Triage</p><p class="hook">An on-call buddy that reads the runbooks for you, and only shows each team what they’re allowed to see.</p><span class="fc-cue pen-note" aria-hidden="true">flip for the story ↻</span><div class="stack"><span>Python</span><span>Go</span><span>Ray</span><span>Kafka</span><span>PostgreSQL/pgvector</span><span>OpenFGA</span><span>Redis</span><span>Kubernetes</span></div></div><div class="fc-face fc-back" inert><p class="fc-solve"><b>Solving →</b> During outages, engineers dig through logs and docs for hours, and shared AI tools risk leaking one team’s incidents to another.</p><ul class="pts"><li>Hybrid-RAG triage over IETF RFCs, public SRE runbooks/postmortems and labeled incident telemetry (RCAEval, LEMMA-RCA), streamed through Kafka and embedded on autoscaling Ray workers on Kubernetes<span class="ph"> ([N] chunks)</span>.</li><li>Tenant isolation and document-level permissions enforced before retrieval (Postgres row-level security + OpenFGA).<span class="ph"> Revoked access disappears within [X]s.</span><span class="ph"> [0] leaks across [N] adversarial cross-tenant queries.</span></li><li>Multi-agent evidence gathering with prompt-injection screening, citation checks and human approval gates, plus semantic caching and reranking<span class="ph">; [X]% top-3 root-cause accuracy on RCAEval</span><span class="ph">; p95 under [180] ms</span>.</li></ul><p class="fc-learn"><b>What I learned →</b> In ops, a wrong answer can be worse than no answer. Citations, permissions and a human in the loop matter as much as accuracy.</p><div class="plinks"><a class="gh" href="TODO-github-nodus" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a></div></div></div><button class="flip" type="button" aria-pressed="false" aria-label="Flip the Nodus card">↻ flip</button></article>
+    <article class="card proj fcard rv" id="p-veille"><div class="fc-in"><div class="fc-face fc-front"><span class="k">Streaming · anomaly detection</span><h3>Veille</h3><p class="sub">Real-Time Telemetry Correlation &amp; Anomaly Pipeline</p><p class="hook">Catches hardware going sideways before the alarms do.</p><span class="fc-cue pen-note" aria-hidden="true">flip for the story ↻</span><div class="stack"><span>Go</span><span>Apache Kafka</span><span>Apache Flink</span><span>Python</span><span>PyTorch</span><span>Kubernetes</span></div></div><div class="fc-face fc-back" inert><p class="fc-solve"><b>Solving →</b> Threshold alerts only fire after things are already broken.</p><ul class="pts"><li>Fault-tolerant streaming ETL in Go and Apache Flink over Kafka, with schema enforcement and checkpointing, correlating 50K+ events/sec of hardware, network and supply-chain telemetry.</li><li>An online PyTorch autoencoder anomaly detector embedded in the stream, flagging latency drift and hardware degradation in sub-second windows before threshold alerts fire.</li><li>Deployed on Kubernetes with horizontal pod autoscaling; chaos-tested broker failover to verify exactly-once state recovery.</li></ul><p class="fc-learn"><b>What I learned →</b> Catching drift early beats loud alarms late, and streaming systems are only as good as their failure recovery.</p><div class="plinks"><a class="gh" href="TODO-github-veille" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a></div></div></div><button class="flip" type="button" aria-pressed="false" aria-label="Flip the Veille card">↻ flip</button></article>
     <article class="card rv"><span class="k">RAG · in progress</span><h3>Postmortem Copilot: RAG over public incident postmortems</h3><p>Answers questions about real outages with citations: embeddings in pgvector/Qdrant, hybrid search with a reranker, a CI evaluation gate on faithfulness and retrieval, plus tracing and cost/latency dashboards.</p><div class="stack"><span>RAG</span><span>embeddings</span><span>pgvector</span><span>Qdrant</span><span>reranking</span><span>evaluation</span><span>tracing</span></div></article>
   </div>
 </div></section>
@@ -2326,6 +2357,12 @@ document.querySelectorAll('.postcard').forEach(c=>{
   b.addEventListener('click',e=>{e.stopPropagation();set(!c.classList.contains('flipped'))});
   c.addEventListener('click',e=>{if(e.target.closest('a,button'))return;set(!c.classList.contains('flipped'))});
 });
+/* ---------- flip project cards: the flip button (or a click/tap anywhere but a link) turns the card; the hidden side is inert ---------- */
+document.querySelectorAll('.fcard').forEach(c=>{const b=c.querySelector('.flip'),f=c.querySelector('.fc-front'),k=c.querySelector('.fc-back');
+  const set=on=>{c.classList.toggle('flipped',on);b.setAttribute('aria-pressed',on);f.inert=on;k.inert=!on};
+  b.addEventListener('click',e=>{e.stopPropagation();set(!c.classList.contains('flipped'))});
+  c.addEventListener('click',e=>{if(e.target.closest('a,button'))return;set(!c.classList.contains('flipped'))});
+  c.querySelectorAll('.fc-back a').forEach(a=>a.addEventListener('click',e=>e.stopPropagation()));});   // a link never turns the card
 /* ---------- the desk clock: "Off the clock" ----------
    A brass desk alarm clock (SVG) stands in the section's header, where the other sections have their puzzle-piece icon. The click
    journey is below. Natural scroll: one small 9 -> 6 sweep and ring when the section comes into view (once per visit). Hovering it
