@@ -25,5 +25,5 @@ print('deploy/index.html written.')
 print(f'{len(links)} TODO link(s) left out:'); [print('  -', re.search(r'href="([^"]+)"', l).group(1)) for l in links]
 print(f'{len(bullets)} placeholder bullet(s) left out:'); [print('  -', text(b)) for b in bullets]
 print(f'{len(clauses)} placeholder clause(s) left out:'); [print('  -', text(c)) for c in clauses]
-left = sorted(set(re.findall(r'\[[A-Za-z0-9]+\]', re.sub(r'<script[\s\S]*?</script>|<style[\s\S]*?</style>', '', out))))
+left = sorted(set(re.findall(r'\[[^\]\n<>]{1,120}\]', re.sub(r'<script[\s\S]*?</script>|<style[\s\S]*?</style>', '', out))))
 print('bracketed placeholders still in deploy/:', left or 'none')
